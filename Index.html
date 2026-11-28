@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>किसान और व्यापार - Voice-First AI सहायक</title>
+    <style>
+        :root {
+            --primary: #1b5e20;
+            --primary-light: #2e7d32;
+            --accent: #ef6c00;
+            --bg: #f0f4f1;
+            --card: #ffffff;
+        }
+        * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+        body { margin: 0; padding: 0; background-color: var(--bg); color: #222; padding-bottom: 40px; }
+        
+        /* App Header */
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            padding: 18px 15px;
+            text-align: center;
+            border-bottom-left-radius: 20px;
+            border-bottom-right-radius: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        header h1 { margin: 0; font-size: 24px; letter-spacing: 0.5px; }
+        header p { margin: 4px 0 0; font-size: 13px; opacity: 0.92; }
+
+        .container { max-width: 540px; margin: 15px auto; padding: 0 14px; }
+
+        /* Language & API Bar */
+        .top-bar {
+            background: var(--card);
+            padding: 12px;
+            border-radius: 14px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            margin-bottom: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .row { display: flex; gap: 8px; align-items: center; }
+        select, input {
+            padding: 9px 10px;
+            border: 1px solid #d0d7de;
+            border-radius: 8px;
+            font-size: 14px;
+            flex: 1;
+            background: #fafafa;
+        }
+
+        /* Navigation Tabs */
+        .tabs { display: flex; gap: 10px; margin-bottom: 14px; }
+        .tab-btn {
+            flex: 1;
+            padding: 13px 10px;
+            border: none;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            background: #dce3dd;
+            color: #333;
+            transition: 0.25s;
+        }
+        .tab-btn.active {
+            background: var(--primary-light);
+            color: white;
+            box-shadow: 0 4px 10px rgba(46, 125, 50, 0.3);
+        }
+
+        /* Main Cards */
+        .card {
+            background: var(--card);
+            padding: 18px;
+            border-radius: 16px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.07);
+            text-align: center;
+        }
+
+        /* Mic Button */
+        .mic-btn {
+            background: linear-gradient(135deg, #d32f2f, #b71c1c);
+            color: white;
+            border: none;
+            padding: 16px 20px;
+            font-size: 17px;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            width: 100%;
+            margin: 10px 0;
+            box-shadow: 0 4px 14px rgba(211, 47, 47, 0.35);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .mic-btn.listening {
+            background: linear-gradient(135deg, #f57c00, #e65100);
+            animation: pulse 1.1s infinite;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+            100% { transform: scale(1); }
+        }
+
+        /* Quick Demo Chips */
+        .chips { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 8px 0 12px; }
+        .chip {
+            background: #e8f5e9;
+            color: var(--primary);
+            border: 1px solid #c8e6c9;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+        .chip:hover { background: #c8e6c9; }
+
+        /* Spoken Output */
+        .spoken-box {
+            background: #e8f5e9;
+            border-left: 4px solid var(--primary-light);
+            padding: 10px 12px;
+            margin: 10px 0;
+            text-align: left;
+            font-size: 14px;
+            border-radius: 6px;
+            display: none;
+        }
+
+        /* Summary Boxes for Shopkeeper */
+        .stats { display: flex; gap: 8px; margin: 14px 0; }
+        .stat-box {
+            flex: 1;
+            background: #f8faf8;
+            border: 1px solid #e0e6e1;
+            padding: 10px 6px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        .stat-box small { color: #666; font-size: 11px; display: block; }
+        .stat-box strong { font-size: 16px; color: #111; }
+
+        /* Table */
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13.5px; text-align: left; }
+        th, td { padding: 10px 6px; border-bottom: 1px solid #eee; }
+        th { background: #f1f8e9; color: var(--primary); }
+        .badge { padding: 3px 7px; border-radius: 5px; font-size: 11px; font-weight: bold; }
+        .b-udhaar { background: #ffebee; color: #c62828; }
+        .b-sale { background: #e8f5e9; color: #2e7d32; }
+        .b-stock { background: #e3f2fd; color: #1565c0; }
+
+        /* Kisan Reply Box */
+        .reply-box {
+            background: #fffde7;
+            border: 1px solid #fbc02d;
+            padding: 15px;
+            border-radius: 12px;
+            text-align: left;
+            margin-top: 12px;
+            font-size: 14.5px;
+            line-height: 1.6;
+            display: none;
+        }
+        .speak-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 7px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        .hidden { display: none; }
+        .clear-btn { background: none; border: none; color: #888; font-size: 12px; text-decoration: underline; cursor: pointer; margin-top: 12px; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>🌾 किसान और व्यापार AI</h1>
+    <p>ग्रामीण भारत के लिए बोलकर चलने वाला (Voice-First) सहायक</p>
+</header>
+
+<div class="container">
+    <!-- Top Controls -->
+    <div class="top-bar">
+        <div class="row">
+            <label for="langSelect"><b>🗣️ भाषा चुनें:</b></label>
+            <select id="langSelect">
+                <option value="hi-IN">हिंदी / भोजपुरी (Hindi)</option>
+                <option value="bn-IN">बंगाली (Bengali)</option>
+                <option value="en-IN">हिंग्लिश / English</option>
+            </select>
+        </div>
+        <div class="row">
+            <input type="password" id="apiKeyInput" placeholder="Gemini API Key (वैकल्पिक - बिना इसके भी चलेगा)">
+        </div>
+    </div>
+
+    <!-- Main Mode Tabs -->
+    <div class="tabs">
+        <button class="tab-btn active" id="tabShopBtn" onclick="switchTab('shop')">🏪 दुकानदार खाता</button>
+        <button class="tab-btn" id="tabKisanBtn" onclick="switchTab('kisan')">🚜 किसान सहायक</button>
+    </div>
+
+    <!-- ===================================== -->
+    <!-- SHOPKEEPER SECTION (दुकानदार मोड)     -->
+    <!-- ===================================== -->
+    <div id="shopSection" class="card">
+        <h3 style="margin:0 0 6px;">बोलकर बिक्री, उधार और स्टॉक लिखें</h3>
+        <div style="font-size:12.5px; color:#555;">नीचे बटन दबाकर बोलें या उदाहरण पर क्लिक करें:</div>
+
+        <button id="shopMicBtn" class="mic-btn" onclick="startVoice('shop')">🎤 बोलकर हिसाब लिखें</button>
+
+        <div class="chips">
+            <span class="chip" onclick="simulateShop('रमेश के नाम 500 रुपये खाद के उधार लिखो')">"रमेश के 500 रु खाद उधार"</span>
+            <span class="chip" onclick="simulateShop('आज 800 रुपये बीज की नकद बिक्री हुई')">"800 रु बीज बिक्री"</span>
+            <span class="chip" onclick="simulateShop('20 बोरी यूरिया खाद नया स्टॉक आया')">"20 बोरी खाद स्टॉक आया"</span>
+        </div>
+
+        <div id="shopSpoken" class="spoken-box"></div>
+
+        <!-- Summary Stats -->
+        <div class="stats">
+            <div class="stat-box">
+                <small>कुल उधार (Udhaar)</small>
+                <strong id="totalUdhaar" style="color:#c62828;">₹500</strong>
+            </div>
+            <div class="stat-box">
+                <small>कुल बिक्री (Sales)</small>
+                <strong id="totalSale" style="color:#2e7d32;">₹350</strong>
+            </div>
+            <div class="stat-box">
+                <small>कुल एंट्री</small>
+                <strong id="totalEntries">2</strong>
+            </div>
+        </div>
+
+        <h4 style="text-align:left; margin:10px 0 4px;">📒 डिजिटल बही-खाता व स्टॉक</h4>
+        <table>
+            <thead>
+                <tr>
+                    <th>ग्राहक / सामान</th>
+                    <th>प्रकार</th>
+                    <th>रकम / मात्रा</th>
+                </tr>
+            </thead>
+            <tbody id="khataTable"></tbody>
+        </table>
+
+        <button class="clear-btn" onclick="resetKhata()">खाता रीसेट करें</button>
+    </div>
+
+    <!-- ===================================== -->
+    <!-- FARMER SECTION (किसान मोड)           -->
+    <!-- ===================================== -->
+    <div id="kisanSection" class="card hidden">
+        <h3 style="margin:0 0 6px;">बोलकर मंडी भाव, मौसम व योजना जानें</h3>
+        <div style="font-size:12.5px; color:#555;">बिना टाइप किए बोलकर अपना सवाल पूछें:</div>
+
+        <button id="kisanMicBtn" class="mic-btn" onclick="startVoice('kisan')">🎤 बोलकर सवाल पूछें</button>
+
+        <div class="chips">
+            <span class="chip" onclick="simulateKisan('आज गेहूं और धान का मंडी भाव क्या है?')">"आज मंडी भाव क्या है?"</span>
+            <span class="chip" onclick="simulateKisan('खाद पर सरकारी सब्सिडी कैसे मिलेगी?')">"खाद सब्सिडी योजना"</span>
+            <span class="chip" onclick="simulateKisan('अगले दो दिन मौसम कैसा रहेगा?')">"मौसम की जानकारी"</span>
+        </div>
+
